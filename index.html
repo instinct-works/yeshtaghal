@@ -161,16 +161,32 @@ input[type=number]::placeholder{color:#6f6759;font-weight:400}
   background:rgba(6,12,11,.72);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background .22s,border-color .22s,transform .22s}
 .dlg-x:hover{background:rgba(216,163,60,.9);color:#1a1206;border-color:transparent;transform:rotate(90deg)}
-.dlg-cover{position:relative;aspect-ratio:460/215;overflow:hidden;background:#0b1211;border-radius:20px 20px 0 0}
-.dlg-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.dlg-cover{position:relative;aspect-ratio:460/215;max-height:min(36vh,330px);overflow:hidden;background:#0b1211;border-radius:20px 20px 0 0}
+.dlg-cover img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;opacity:0;transition:opacity .45s}
+.dlg-cover img.ld{opacity:1}
+.dlg-cover-fb{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 26px;
+  font-weight:900;font-size:1.15rem;line-height:1.45;color:rgba(242,233,216,.3);letter-spacing:.05em}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
 .dlg-cover::after{content:"";position:absolute;inset:auto 0 0 0;height:64%;background:linear-gradient(180deg,transparent,#0c1312 92%)}
 .dlg-head{padding:0 20px 4px;position:relative;z-index:2;margin-top:-34px}
 .dlg-head h3{margin:0 0 10px;font-size:clamp(1.15rem,3.4vw,1.6rem);font-weight:900;line-height:1.3;
   direction:ltr;text-align:right;unicode-bidi:isolate}
 .dlg-head .c-meta{margin-top:0}
 .dlg-body{padding:16px 20px 22px}
-.shot-main{border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#0a100f;aspect-ratio:16/9}
-.shot-main img{width:100%;height:100%;object-fit:cover;display:block}
+.shot-main{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:#0a100f;aspect-ratio:16/9}
+.shot-main::before{content:"";position:absolute;inset:-6%;z-index:2;background-image:inherit;background-repeat:no-repeat;background-size:cover;background-position:center;
+  filter:blur(14px) saturate(.9) brightness(.85);transform:scale(1.02);opacity:0;transition:opacity .35s}
+.shot-main.ph::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(216,163,60,.09),rgba(255,255,255,.02) 70%);animation:breathe 1.6s ease-in-out infinite}
+.shot-main.ph::before{opacity:.9}
+.shot-main img{position:relative;z-index:3;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
+.shot-main img.ld{opacity:1}
+.shot-err{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:18px;text-align:center;
+  font-size:.85rem;line-height:1.7;color:#a89e8c;background:linear-gradient(180deg,rgba(10,16,15,.55),rgba(10,16,15,.92))}
+.shot-main.err .shot-err{display:flex}
+.shot-main.err img{opacity:0}
+.shot-main .shot-ph-note{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;color:#8d8474;letter-spacing:.06em;transition:opacity .3s}
+.shot-main:not(.ph) .shot-ph-note{opacity:0}
 .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .thumbs button{flex:none;width:124px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;padding:0;cursor:pointer;
   border:1px solid rgba(255,255,255,.12);background:#0a100f;opacity:.62;transition:opacity .22s,border-color .22s,transform .22s}
@@ -325,14 +341,14 @@ body.lock{overflow:hidden}
 <div class="ov" id="ov" aria-hidden="true">
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgName">
     <div class="dlg-bar"><button class="dlg-x" id="dlgClose" aria-label="اقفل">&times;</button></div>
-    <div class="dlg-cover"><img id="dlgCover" alt=""></div>
+    <div class="dlg-cover"><div class="dlg-cover-fb" id="dlgCoverFb"></div><img id="dlgCover" alt=""></div>
     <div class="dlg-head">
       <h3 id="dlgName"></h3>
       <div class="c-meta" id="dlgMeta"></div>
     </div>
     <div class="dlg-body">
       <div id="dlgShots">
-        <div class="shot-main"><img id="dlgMain" alt=""></div>
+        <div class="shot-main"><img id="dlgMain" alt=""><div class="shot-ph-note">بيتحمّل…</div><div class="shot-err">الصورة مش راضية تتحمّل دلوقتي — جرّب تفتح صفحة اللعبة على Steam.</div></div>
         <div class="thumbs" id="dlgThumbs"></div>
       </div>
       <p class="dlg-note" id="dlgNote"></p>
@@ -463,7 +479,7 @@ const DATA = {"gi":[["Indie",920],["Action",839],["Adventure",667],["Simulation"
     const cov = el('div','cover');
     if (g.cv){
       const im = el('img');
-      im.alt = g.n; im.loading = 'lazy'; im.decoding = 'async';
+      im.alt = g.n; im.loading = 'lazy'; im.decoding = 'async'; im.fetchPriority = 'low';
       im.addEventListener('load', () => im.classList.add('ld'));
       im.addEventListener('error', () => { im.remove(); const fb = el('div','c-cover-fallback'); fb.textContent = g.n; cov.appendChild(fb); });
       im.src = artUrl(g, g.cv);
@@ -492,6 +508,10 @@ const DATA = {"gi":[["Indie",920],["Action",839],["Adventure",667],["Simulation"
 
     body.append(top, meta);
     c.append(cov, body);
+    c.addEventListener('pointerdown', () => {
+      const f0 = (g.sh || [])[0];
+      if (f0){ const im = new Image(); im.src = shotUrl(g, f0, '116x65'); }
+    }, { passive: true, once: true });
     c.addEventListener('click', () => openDlg(g, v));
     return c;
   }
@@ -619,15 +639,63 @@ const DATA = {"gi":[["Indie",920],["Action",839],["Adventure",667],["Simulation"
         dlgShots = $('#dlgShots'), dlgMain = $('#dlgMain'), dlgThumbs = $('#dlgThumbs'),
         dlgReq = $('#dlgReq'), dlgNote = $('#dlgNote'), dlgCloseBtn = $('#dlgClose');
   let lastFocus = null;
+  let shotToken = 0;
+
+  const slowNet = () => {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    return !!(c.saveData || /(^|\W)(slow-)?(2g|3g)$/.test(c.effectiveType || ''));
+  };
+  const shotSized = (f, size) => f.replace(/(ss_[0-9a-f]{40})\.jpg$/, '$1.' + size + '.jpg');
+  const shotUrl = (g, f, size) => artUrl(g, size ? shotSized(f, size) : f);
+
+  /* tiny (116x65) as an instant blurred backdrop, then 600x338, then the full frame */
+  function paintMain(g, f){
+    const my = ++shotToken;
+    const box = dlgMain.parentElement;
+    box.classList.remove('err');
+    box.classList.add('ph');
+    box.style.backgroundImage = 'url("' + shotUrl(g, f, '116x65') + '")';
+    dlgMain.classList.remove('ld');
+    dlgMain.removeAttribute('src');
+    let failed = 0;
+    const fail = () => { if (my !== shotToken) return; failed++; if (failed >= 2){ box.classList.add('err'); box.classList.remove('ph'); } };
+    const small = shotUrl(g, f, '600x338');
+    const full = shotUrl(g, f);
+    const show = (src) => { if (my !== shotToken) return; dlgMain.src = src; dlgMain.classList.add('ld'); box.classList.remove('ph'); };
+    const tryFull = () => {
+      if (my !== shotToken || full === small) return;
+      const hi = new Image();
+      hi.fetchPriority = 'low';
+      hi.onload = () => { if (my === shotToken) dlgMain.src = full; };
+      hi.onerror = fail;
+      hi.src = full;
+    };
+    const lo = new Image();
+    lo.fetchPriority = 'high';
+    lo.onload = () => { show(small); if (!slowNet()) tryFull(); };
+    lo.onerror = () => { fail(); if (full === small){ fail(); return; } tryFull(); };
+    lo.src = small;
+  }
 
   function openDlg(g, v){
     lastFocus = document.activeElement;
+    const covWrap = dlgCoverImg.parentElement;
     if (g.cv){
       dlgCoverImg.style.display = 'block';
-      dlgCoverImg.onerror = () => { dlgCoverImg.style.display = 'none'; };
+      dlgCoverImg.classList.remove('ld');
+      covWrap.classList.add('loading');
+      dlgCoverFb.textContent = g.n;
+      dlgCoverImg.fetchPriority = 'high';
+      dlgCoverImg.onload = () => { dlgCoverImg.classList.add('ld'); covWrap.classList.remove('loading'); };
+      dlgCoverImg.onerror = () => { dlgCoverImg.style.display = 'none'; covWrap.classList.remove('loading'); };
       dlgCoverImg.src = artUrl(g, g.cv);
       dlgCoverImg.alt = g.n;
-    } else { dlgCoverImg.style.display = 'none'; }
+    } else {
+      dlgCoverImg.style.display = 'none';
+      covWrap.classList.remove('loading');
+      dlgCoverFb.textContent = g.n;
+    }
 
     dlgName.textContent = g.n;
     dlgMeta.innerHTML = '';
@@ -645,16 +713,17 @@ const DATA = {"gi":[["Indie",920],["Action",839],["Adventure",667],["Simulation"
     dlgThumbs.innerHTML = '';
     if (shots.length){
       dlgShots.style.display = 'block';
-      dlgMain.src = artUrl(g, shots[0]); dlgMain.alt = g.n;
+      dlgMain.alt = g.n;
       shots.forEach((f, k) => {
         const b = el('button'); b.type = 'button';
         if (k === 0) b.classList.add('on');
-        const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = thumbUrl(g, f);
+        const im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.fetchPriority = 'low';
+        im.src = shotUrl(g, f, '116x65');
         b.appendChild(im);
         b.addEventListener('click', () => {
           dlgThumbs.querySelectorAll('button').forEach(x => x.classList.remove('on'));
           b.classList.add('on');
-          dlgMain.src = artUrl(g, f);
+          paintMain(g, f);
         });
         dlgThumbs.appendChild(b);
       });
@@ -675,6 +744,7 @@ const DATA = {"gi":[["Indie",920],["Action",839],["Adventure",667],["Simulation"
     ov.classList.add('on'); ov.setAttribute('aria-hidden','false'); document.body.classList.add('lock');
     ov.querySelector('.dlg').scrollTop = 0;
     dlgCloseBtn.focus({ preventScroll: true });
+    if (shots.length) requestAnimationFrame(() => paintMain(g, shots[0]));
   }
   function closeDlg(){
     ov.classList.remove('on'); ov.setAttribute('aria-hidden','true'); document.body.classList.remove('lock');
