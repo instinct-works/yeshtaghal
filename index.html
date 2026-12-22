@@ -126,7 +126,7 @@ input[type=range]::-moz-range-track{height:5px;border-radius:4px;background:rgba
 .card{padding:0}
 .cover{position:relative;aspect-ratio:460/215;overflow:hidden;background:
   radial-gradient(circle at 30% 20%,rgba(47,107,99,.45),transparent 62%),linear-gradient(135deg,#16241f,#0d1413)}
-.cover img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;
+.cover img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;
   transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 .cover img.ld{opacity:1}
 .card:hover .cover img{transform:scale(1.05)}
@@ -161,8 +161,8 @@ input[type=number]::placeholder{color:#6f6759;font-weight:400}
   background:rgba(6,12,11,.72);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background .22s,border-color .22s,transform .22s}
 .dlg-x:hover{background:rgba(216,163,60,.9);color:#1a1206;border-color:transparent;transform:rotate(90deg)}
-.dlg-cover{position:relative;width:100%;height:min(36vh,330px);overflow:hidden;background:#0b1211;border-radius:20px 20px 0 0}
-.dlg-cover img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1;opacity:0;transition:opacity .45s}
+.dlg-cover{position:relative;width:100%;aspect-ratio:460/215;overflow:hidden;background:#0b1211;border-radius:20px 20px 0 0}
+.dlg-cover img{width:100%;height:100%;object-fit:contain;display:block;position:relative;z-index:1;opacity:0;transition:opacity .45s}
 .dlg-cover img.ld{opacity:1}
 .dlg-cover-fb{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 26px;
   font-weight:900;font-size:1.15rem;line-height:1.45;color:rgba(242,233,216,.3);letter-spacing:.05em}
@@ -178,7 +178,7 @@ input[type=number]::placeholder{color:#6f6759;font-weight:400}
   filter:blur(14px) saturate(.9) brightness(.85);transform:scale(1.02);opacity:0;transition:opacity .35s}
 .shot-main.ph::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,rgba(216,163,60,.09),rgba(255,255,255,.02) 70%);animation:breathe 1.6s ease-in-out infinite}
 .shot-main.ph::before{opacity:.9}
-.shot-main img{position:relative;z-index:3;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}
+.shot-main img{position:relative;z-index:3;width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .4s}
 .shot-main img.ld{opacity:1}
 .shot-err{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:18px;text-align:center;
   font-size:.85rem;line-height:1.7;color:#a89e8c;background:linear-gradient(180deg,rgba(10,16,15,.55),rgba(10,16,15,.92))}
@@ -190,7 +190,7 @@ input[type=number]::placeholder{color:#6f6759;font-weight:400}
 .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .thumbs button{flex:none;width:124px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;padding:0;cursor:pointer;
   border:1px solid rgba(255,255,255,.12);background:#0a100f;opacity:.62;transition:opacity .22s,border-color .22s,transform .22s}
-.thumbs button img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button img{width:100%;height:100%;object-fit:contain;display:block}
 .thumbs button:hover{opacity:1;transform:translateY(-2px)}
 .thumbs button.on{opacity:1;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .dlg-note{font-size:.78rem;color:#8d8474;margin:12px 0 0;line-height:1.7}
